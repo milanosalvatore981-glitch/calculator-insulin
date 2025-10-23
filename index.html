@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6b7280">
+    <meta name="description" content="App per il calcolo della penna insulina">
+    <title>Calcolo Penna Insulina</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 32px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 32px;
+            font-size: 28px;
+        }
+
+        .button {
+            width: 100%;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-breakfast {
+            background: #60a5fa;
+        }
+
+        .btn-breakfast:hover {
+            background: #3b82f6;
+        }
+
+        .btn-lunch {
+            background: #22c55e;
+        }
+
+        .btn-lunch:hover {
+            background: #16a34a;
+        }
+
+        .btn-dinner {
+            background: #ef4444;
+        }
+
+        .btn-dinner:hover {
+            background: #dc2626;
+        }
+
+        .btn-exit {
+            background: #374151;
+        }
+
+        .btn-exit:hover {
+            background: #1f2937;
+        }
+
+        .btn-back {
+            background: #4b5563;
+        }
+
+        .btn-back:hover {
+            background: #374151;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 20px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        input[readonly] {
+            background: #f3f4f6;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .button-group .button {
+            flex: 1;
+            font-size: 16px;
+            padding: 12px;
+        }
+
+        #home-page {
+            background: #6b7280;
+        }
+
+        #breakfast-page {
+            background: #60a5fa;
+        }
+
+        #lunch-page {
+            background: #22c55e;
+        }
+
+        #dinner-page {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+        <div class="container">
+            <h1>Calcolo Penna Insulina</h1>
+            <button class="button btn-breakfast" onclick="showPage('breakfast')">Colazione</button>
+            <button class="button btn-lunch" onclick="showPage('lunch')">Pranzo</button>
+            <button class="button btn-dinner" onclick="showPage('dinner')">Cena</button>
+            <button class="button btn-exit" onclick="exitApp()">✕ Esci</button>
+        </div>
+    </div>
+
+    <!-- Breakfast Page -->
+    <div id="breakfast-page" class="page">
+        <div class="container">
+            <h2>Colazione</h2>
+            <div class="input-group">
+                <label>Valore glicemico colazione</label>
+                <input type="number" id="breakfast-input" placeholder="Inserisci valore" oninput="calculateBreakfast()">
+            </div>
+            <div class="input-group">
+                <label>Penna Colazione</label>
+                <input type="text" id="breakfast-result" placeholder="Risultato" readonly>
+            </div>
+            <div class="button-group">
+                <button class="button btn-back" onclick="showPage('home')">← Indietro</button>
+                <button class="button btn-exit" onclick="exitApp()">✕ Esci</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lunch Page -->
+    <div id="lunch-page" class="page">
+        <div class="container">
+            <h2>Pranzo</h2>
+            <div class="input-group">
+                <label>Valore glicemico pranzo</label>
+                <input type="number" id="lunch-input" placeholder="Inserisci valore" oninput="calculateLunch()">
+            </div>
+            <div class="input-group">
+                <label>Penna Pranzo</label>
+                <input type="text" id="lunch-result" placeholder="Risultato" readonly>
+            </div>
+            <div class="button-group">
+                <button class="button btn-back" onclick="showPage('home')">← Indietro</button>
+                <button class="button btn-exit" onclick="exitApp()">✕ Esci</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dinner Page -->
+    <div id="dinner-page" class="page">
+        <div class="container">
+            <h2>Cena</h2>
+            <div class="input-group">
+                <label>Valore glicemico cena</label>
+                <input type="number" id="dinner-input" placeholder="Inserisci valore" oninput="calculateDinner()">
+            </div>
+            <div class="input-group">
+                <label>Penna Cena</label>
+                <input type="text" id="dinner-result" placeholder="Risultato" readonly>
+            </div>
+            <div class="button-group">
+                <button class="button btn-back" onclick="showPage('home')">← Indietro</button>
+                <button class="button btn-exit" onclick="exitApp()">✕ Esci</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + '-page').classList.add('active');
+        }
+
+        function exitApp() {
+            if (confirm('Vuoi uscire dall\'app?')) {
+                window.close();
+            }
+        }
+
+        function getAdjustment(value) {
+            const v = parseFloat(value);
+            if (isNaN(v)) return null;
+            
+            if (v >= 0 && v <= 99) return -4;
+            if (v >= 100 && v <= 150) return -2;
+            if (v >= 151 && v <= 200) return 0;
+            if (v >= 201 && v <= 230) return 1;
+            if (v >= 231 && v <= 300) return 2;
+            if (v >= 301 && v <= 350) return 4;
+            if (v >= 351 && v <= 999) return 6;
+            
+            return null;
+        }
+
+        function calculateBreakfast() {
+            const input = document.getElementById('breakfast-input').value;
+            const adjustment = getAdjustment(input);
+            const result = document.getElementById('breakfast-result');
+            
+            if (adjustment !== null) {
+                result.value = 6 + adjustment;
+            } else {
+                result.value = '';
+            }
+        }
+
+        function calculateLunch() {
+            const input = document.getElementById('lunch-input').value;
+            const adjustment = getAdjustment(input);
+            const result = document.getElementById('lunch-result');
+            
+            if (adjustment !== null) {
+                result.value = 8 + adjustment;
+            } else {
+                result.value = '';
+            }
+        }
+
+        function calculateDinner() {
+            const input = document.getElementById('dinner-input').value;
+            const adjustment = getAdjustment(input);
+            const result = document.getElementById('dinner-result');
+            
+            if (adjustment !== null) {
+                result.value = 8 + adjustment;
+            } else {
+                result.value = '';
+            }
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker registrato'))
+                .catch(err => console.log('Errore Service Worker:', err));
+        }
+    </script>
+</body>
+</html>
